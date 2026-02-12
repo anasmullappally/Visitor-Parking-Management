@@ -39,6 +39,10 @@ model Visitor {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
+  // Partial unique index managed via custom SQL migration:
+  // CREATE UNIQUE INDEX "idx_unique_active_entry" ON "Visitor"("plateNumber", "visitDate") 
+  // WHERE "status" = 'ENTERED' AND "isDeleted" = false;
+
   @@index([plateNumber])
   @@index([visitDate])
   @@index([entryGate])
