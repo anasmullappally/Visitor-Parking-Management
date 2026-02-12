@@ -80,3 +80,25 @@ export const exitVisitorUseCase = async (id, data) => {
 
   return updatedVisitor;
 };
+
+export const cancelVisitorUseCase = async (id) => {
+  const visitor = await findVisitorById(id);
+
+  if (!visitor || visitor.isDeleted) {
+    throw new Error("Visitor not found");
+  }
+
+  if (visitor.status === "EXITED") {
+    throw new Error("Cannot cancel an exited visitor");
+  }
+
+  if (visitor.status === "CANCELLED") {
+    throw new Error("Visitor already cancelled");
+  }
+
+  const updatedVisitor = await updateVisitor(id, {
+    status: "CANCELLED",
+  });
+
+  return updatedVisitor;
+};

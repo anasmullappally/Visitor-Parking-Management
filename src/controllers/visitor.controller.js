@@ -1,5 +1,13 @@
-import { createVisitorUseCase, exitVisitorUseCase, listVisitorsUseCase } from "../usecases/visitor.usecase.js";
-import { createVisitorSchema, exitVisitorSchema } from "../validators/visitor.validator.js";
+import {
+  cancelVisitorUseCase,
+  createVisitorUseCase,
+  exitVisitorUseCase,
+  listVisitorsUseCase,
+} from "../usecases/visitor.usecase.js";
+import {
+  createVisitorSchema,
+  exitVisitorSchema,
+} from "../validators/visitor.validator.js";
 
 export const createVisitor = async (req, res) => {
   try {
@@ -46,27 +54,43 @@ export const listVisitors = async (req, res) => {
 
 export const exitVisitor = async (req, res) => {
   try {
-    const { error, value } = exitVisitorSchema.validate(req.body)
+    const { error, value } = exitVisitorSchema.validate(req.body);
 
     if (error) {
       return res.status(400).json({
         success: false,
-        message: error.details[0].message
-      })
+        message: error.details[0].message,
+      });
     }
 
-    const result = await exitVisitorUseCase(req.params.id, value)
+    const result = await exitVisitorUseCase(req.params.id, value);
 
     return res.status(200).json({
       success: true,
       message: "Visitor exited successfully",
-      data: result
-    })
-
+      data: result,
+    });
   } catch (err) {
     return res.status(400).json({
       success: false,
-      message: err.message
-    })
+      message: err.message,
+    });
   }
-}
+};
+
+export const cancelVisitor = async (req, res) => {
+  try {
+    const result = await cancelVisitorUseCase(req.params.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Visitor cancelled successfully",
+      data: result,
+    });
+  } catch (err) {
+    return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
