@@ -16,3 +16,22 @@ export const createVisitor = async (data) => {
     data,
   });
 };
+
+export const listVisitors = async (filters, page, limit) => {
+  const skip = (page - 1) * limit;
+
+  return prisma.visitor.findMany({
+    where: filters,
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+};
+
+export const countVisitors = async (filters) => {
+  return prisma.visitor.count({
+    where: filters,
+  });
+};

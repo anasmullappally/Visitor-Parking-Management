@@ -1,4 +1,4 @@
-import { createVisitorUseCase } from "../usecases/visitor.usecase.js";
+import { createVisitorUseCase, listVisitorsUseCase } from "../usecases/visitor.usecase.js";
 import { createVisitorSchema } from "../validators/visitor.validator.js";
 
 export const createVisitor = async (req, res) => {
@@ -17,6 +17,23 @@ export const createVisitor = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: "Visitor registered successfully",
+      data: result,
+    });
+  } catch (err) {
+    return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+export const listVisitors = async (req, res) => {
+  try {
+    const result = await listVisitorsUseCase(req.query);
+
+    return res.status(200).json({
+      success: true,
+      message: "Visitors fetched successfully",
       data: result,
     });
   } catch (err) {
