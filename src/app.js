@@ -2,6 +2,8 @@ import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 
+import authRoutes from "./routes/auth.routes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -15,6 +17,8 @@ app.get("/health", (req, res) => {
     uptime: process.uptime(),
   });
 });
+
+app.use("/api/auth", authRoutes);
 
 app.get("/", (req, res) => {
   res.send("Welcome to the Visitor Parking Management System API");
