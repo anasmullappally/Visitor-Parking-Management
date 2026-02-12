@@ -1,8 +1,8 @@
-import { exportVisitorsExcelUseCase } from "../usecases/auth.usecase.js";
 import {
   cancelVisitorUseCase,
   createVisitorUseCase,
   exitVisitorUseCase,
+  exportVisitorsExcelUseCase,
   listVisitorsUseCase,
 } from "../usecases/visitor.usecase.js";
 import {

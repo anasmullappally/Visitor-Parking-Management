@@ -5,7 +5,8 @@ import {
   createUser,
   findUserByEmail,
 } from "../repositories/user.repository.js";
-import { getAllVisitorsForExport } from "../repositories/visitor.repository.js";
+import { sendLoginNotification } from "../services/mail.service.js";
+import logger from "../utils/logger.js";
 
 export const signupUseCase = async ({ email, password }) => {
   const existingUser = await findUserByEmail(email);
@@ -41,11 +42,14 @@ export const loginUseCase = async ({ email, password }) => {
     expiresIn: "1d",
   });
 
+  try {
+    await sendLoginNotification(user.email);
+    logger.info(`Login notification sent to ${user.email}`);
+  } catch (err) {
+    logger.error(`Email notification failed for ${user.email}: ${err.message}`);
+  }
+
   return {
     token,
   };
-};
-
-export const exportVisitorsExcelUseCase = async () => {
-  return getAllVisitorsForExport();
 };

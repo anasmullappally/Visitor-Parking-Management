@@ -6,6 +6,7 @@ import {
   countVisitors,
   updateVisitor,
   findVisitorById,
+  getAllVisitorsForExport,
 } from "../repositories/visitor.repository.js";
 
 export const createVisitorUseCase = async (data) => {
@@ -113,4 +114,8 @@ export const deleteVisitorUseCase = async (id) => {
   const deletedVisitor = await softDeleteVisitor(id);
 
   return deletedVisitor;
+};
+
+export const exportVisitorsExcelUseCase = async () => {
+  return getAllVisitorsForExport();
 };
