@@ -4,6 +4,8 @@ import {
   createVisitor,
   listVisitors,
   countVisitors,
+  updateVisitor,
+  findVisitorById,
 } from "../repositories/visitor.repository.js";
 
 export const createVisitorUseCase = async (data) => {
@@ -53,4 +55,28 @@ export const listVisitorsUseCase = async (query) => {
     limit,
     data: visitors,
   };
+};
+
+export const exitVisitorUseCase = async (id, data) => {
+  const visitor = await findVisitorById(id);
+
+  if (!visitor || visitor.isDeleted) {
+    throw new Error("Visitor not found");
+  }
+
+  if (visitor.status === "EXITED") {
+    throw new Error("Visitor already exited");
+  }
+
+  if (visitor.status === "CANCELLED") {
+    throw new Error("Cannot exit a cancelled visitor");
+  }
+
+  const updatedVisitor = await updateVisitor(id, {
+    status: "EXITED",
+    exitTime: new Date(data.exitTime),
+    exitGate: data.exitGate,
+  });
+
+  return updatedVisitor;
 };

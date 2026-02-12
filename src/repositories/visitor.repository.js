@@ -35,3 +35,16 @@ export const countVisitors = async (filters) => {
     where: filters,
   });
 };
+
+export const findVisitorById = async (id) => {
+  return prisma.visitor.findUnique({
+    where: { id: Number(id) },
+  });
+};
+
+export const updateVisitor = async (id, data) => {
+  return prisma.visitor.update({
+    where: { id: Number(id) },
+    data,
+  });
+};

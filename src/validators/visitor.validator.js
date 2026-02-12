@@ -39,3 +39,15 @@ export const createVisitorSchema = Joi.object({
   vehicleType: Joi.string().optional(),
   notes: Joi.string().optional(),
 });
+
+export const exitVisitorSchema = Joi.object({
+  exitTime: Joi.date().required().messages({
+    "date.base": "Exit time must be a valid datetime",
+    "any.required": "Exit time is required",
+  }),
+
+  exitGate: Joi.string().required().messages({
+    "string.empty": "Exit gate is required",
+    "any.required": "Exit gate is required",
+  }),
+});
