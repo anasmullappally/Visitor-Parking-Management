@@ -57,3 +57,14 @@ export const softDeleteVisitor = async (id) => {
     },
   });
 };
+
+export const getAllVisitorsForExport = async () => {
+  return prisma.visitor.findMany({
+    where: {
+      isDeleted: false
+    },
+    orderBy: {
+      createdAt: "desc"
+    }
+  })
+}

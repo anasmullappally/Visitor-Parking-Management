@@ -5,6 +5,7 @@ import {
   createUser,
   findUserByEmail,
 } from "../repositories/user.repository.js";
+import { getAllVisitorsForExport } from "../repositories/visitor.repository.js";
 
 export const signupUseCase = async ({ email, password }) => {
   const existingUser = await findUserByEmail(email);
@@ -43,4 +44,8 @@ export const loginUseCase = async ({ email, password }) => {
   return {
     token,
   };
+};
+
+export const exportVisitorsExcelUseCase = async () => {
+  return getAllVisitorsForExport();
 };

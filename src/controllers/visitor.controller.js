@@ -1,3 +1,4 @@
+import { exportVisitorsExcelUseCase } from "../usecases/auth.usecase.js";
 import {
   cancelVisitorUseCase,
   createVisitorUseCase,
@@ -8,6 +9,8 @@ import {
   createVisitorSchema,
   exitVisitorSchema,
 } from "../validators/visitor.validator.js";
+import ExcelJS from "exceljs";
+import PDFDocument from "pdfkit";
 
 export const createVisitor = async (req, res) => {
   try {
@@ -106,6 +109,77 @@ export const deleteVisitor = async (req, res) => {
     });
   } catch (err) {
     return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+export const exportVisitors = async (req, res) => {
+  try {
+    const { format } = req.query;
+
+    if (!format || !["excel", "pdf"].includes(format)) {
+      return res.status(400).json({
+        success: false,
+        message: "Format must be 'excel' or 'pdf'",
+      });
+    }
+
+    const visitors = await exportVisitorsExcelUseCase();
+
+    if (format === "excel") {
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("Visitors");
+
+      worksheet.columns = [
+        { header: "ID", key: "id", width: 10 },
+        { header: "Plate Number", key: "plateNumber", width: 20 },
+        { header: "Visitor Name", key: "visitorName", width: 20 },
+        { header: "Status", key: "status", width: 15 },
+      ];
+
+      worksheet.addRows(visitors);
+
+      res.setHeader(
+        "Content-Type",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      );
+
+      res.setHeader(
+        "Content-Disposition",
+        "attachment; filename=visitors.xlsx",
+      );
+
+      await workbook.xlsx.write(res);
+      return res.end();
+    }
+
+    if (format === "pdf") {
+      const doc = new PDFDocument();
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", "attachment; filename=visitors.pdf");
+
+      doc.pipe(res);
+
+      doc.fontSize(16).text("Visitor List", { align: "center" });
+      doc.moveDown();
+
+      visitors.forEach((v) => {
+        doc
+          .fontSize(10)
+          .text(`ID: ${v.id}`)
+          .text(`Plate: ${v.plateNumber}`)
+          .text(`Name: ${v.visitorName}`)
+          .text(`Status: ${v.status}`)
+          .moveDown();
+      });
+
+      doc.end();
+    }
+  } catch (err) {
+    res.status(500).json({
       success: false,
       message: err.message,
     });
