@@ -94,3 +94,20 @@ export const cancelVisitor = async (req, res) => {
     });
   }
 };
+
+export const deleteVisitor = async (req, res) => {
+  try {
+    const result = await deleteVisitorUseCase(req.params.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Visitor deleted successfully",
+      data: result,
+    });
+  } catch (err) {
+    return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};

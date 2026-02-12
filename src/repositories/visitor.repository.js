@@ -48,3 +48,12 @@ export const updateVisitor = async (id, data) => {
     data,
   });
 };
+
+export const softDeleteVisitor = async (id) => {
+  return prisma.visitor.update({
+    where: { id: Number(id) },
+    data: {
+      isDeleted: true,
+    },
+  });
+};

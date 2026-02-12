@@ -102,3 +102,15 @@ export const cancelVisitorUseCase = async (id) => {
 
   return updatedVisitor;
 };
+
+export const deleteVisitorUseCase = async (id) => {
+  const visitor = await findVisitorById(id);
+
+  if (!visitor || visitor.isDeleted) {
+    throw new Error("Visitor not found");
+  }
+
+  const deletedVisitor = await softDeleteVisitor(id);
+
+  return deletedVisitor;
+};
