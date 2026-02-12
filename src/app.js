@@ -3,6 +3,7 @@ import helmet from "helmet";
 import cors from "cors";
 
 import authRoutes from "./routes/auth.routes.js";
+import visitorRoutes from "./routes/visitor.routes.js";
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/visitor", visitorRoutes);
 
 app.get("/", (req, res) => {
   res.send("Welcome to the Visitor Parking Management System API");

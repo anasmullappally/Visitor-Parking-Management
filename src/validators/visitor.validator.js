@@ -1,0 +1,41 @@
+import Joi from "joi";
+
+export const createVisitorSchema = Joi.object({
+  plateNumber: Joi.string().required().messages({
+    "string.empty": "Plate number is required",
+    "any.required": "Plate number is required",
+  }),
+
+  visitDate: Joi.date().required().messages({
+    "date.base": "Visit date must be a valid date",
+    "any.required": "Visit date is required",
+  }),
+
+  entryTime: Joi.date().required().messages({
+    "date.base": "Entry time must be a valid datetime",
+    "any.required": "Entry time is required",
+  }),
+
+  entryGate: Joi.string().required().messages({
+    "string.empty": "Entry gate is required",
+    "any.required": "Entry gate is required",
+  }),
+
+  visitorName: Joi.string().required().messages({
+    "string.empty": "Visitor name is required",
+    "any.required": "Visitor name is required",
+  }),
+
+  mobileNumber: Joi.string().required().messages({
+    "string.empty": "Mobile number is required",
+    "any.required": "Mobile number is required",
+  }),
+
+  purposeOfVisit: Joi.string().required().messages({
+    "string.empty": "Purpose of visit is required",
+    "any.required": "Purpose of visit is required",
+  }),
+
+  vehicleType: Joi.string().optional(),
+  notes: Joi.string().optional(),
+});
