@@ -26,7 +26,9 @@ export const createVisitor = async (req, res) => {
 
     const result = await createVisitorUseCase(value);
 
-    logger.info(`Visitor registered: ${result.plateNumber} by user ${req.user?.id || 'unknown'}`);
+    logger.info(
+      `Visitor registered: ${result.plateNumber} by user ${req.user?.id || "unknown"}`,
+    );
 
     return res.status(201).json({
       success: true,
@@ -34,7 +36,16 @@ export const createVisitor = async (req, res) => {
       data: result,
     });
   } catch (err) {
-    logger.error(`Visitor registration failed: ${err.message}`, { body: req.body });
+    logger.error(`Visitor registration failed: ${err.message}`, {
+      body: req.body,
+    });
+    if (err.code === "P2002") {
+      return res.status(400).json({
+        success: false,
+        message: "Vehicle already entered for this date",
+      });
+    }
+
     return res.status(400).json({
       success: false,
       message: err.message,
@@ -46,7 +57,7 @@ export const listVisitors = async (req, res) => {
   try {
     const result = await listVisitorsUseCase(req.query);
 
-    logger.info(`Visitors list fetched by user ${req.user?.id || 'unknown'}`);
+    logger.info(`Visitors list fetched by user ${req.user?.id || "unknown"}`);
 
     return res.status(200).json({
       success: true,
@@ -164,7 +175,9 @@ export const exportVisitors = async (req, res) => {
       );
 
       await workbook.xlsx.write(res);
-      logger.info(`Visitors exported to Excel by user ${req.user?.id || 'unknown'}`);
+      logger.info(
+        `Visitors exported to Excel by user ${req.user?.id || "unknown"}`,
+      );
       return res.end();
     }
 
@@ -190,7 +203,9 @@ export const exportVisitors = async (req, res) => {
       });
 
       doc.end();
-      logger.info(`Visitors exported to PDF by user ${req.user?.id || 'unknown'}`);
+      logger.info(
+        `Visitors exported to PDF by user ${req.user?.id || "unknown"}`,
+      );
     }
   } catch (err) {
     res.status(500).json({
