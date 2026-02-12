@@ -11,6 +11,7 @@ import {
 } from "../validators/visitor.validator.js";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
+import logger from "../utils/logger.js";
 
 export const createVisitor = async (req, res) => {
   try {
@@ -25,12 +26,15 @@ export const createVisitor = async (req, res) => {
 
     const result = await createVisitorUseCase(value);
 
+    logger.info(`Visitor registered: ${result.plateNumber} by user ${req.user?.id || 'unknown'}`);
+
     return res.status(201).json({
       success: true,
       message: "Visitor registered successfully",
       data: result,
     });
   } catch (err) {
+    logger.error(`Visitor registration failed: ${err.message}`, { body: req.body });
     return res.status(400).json({
       success: false,
       message: err.message,
@@ -41,6 +45,8 @@ export const createVisitor = async (req, res) => {
 export const listVisitors = async (req, res) => {
   try {
     const result = await listVisitorsUseCase(req.query);
+
+    logger.info(`Visitors list fetched by user ${req.user?.id || 'unknown'}`);
 
     return res.status(200).json({
       success: true,
@@ -68,6 +74,8 @@ export const exitVisitor = async (req, res) => {
 
     const result = await exitVisitorUseCase(req.params.id, value);
 
+    logger.info(`Visitor exited: ${req.params.id}`);
+
     return res.status(200).json({
       success: true,
       message: "Visitor exited successfully",
@@ -85,6 +93,8 @@ export const cancelVisitor = async (req, res) => {
   try {
     const result = await cancelVisitorUseCase(req.params.id);
 
+    logger.info(`Visitor cancelled: ${req.params.id}`);
+
     return res.status(200).json({
       success: true,
       message: "Visitor cancelled successfully",
@@ -101,6 +111,8 @@ export const cancelVisitor = async (req, res) => {
 export const deleteVisitor = async (req, res) => {
   try {
     const result = await deleteVisitorUseCase(req.params.id);
+
+    logger.info(`Visitor deleted: ${req.params.id}`);
 
     return res.status(200).json({
       success: true,
@@ -152,6 +164,7 @@ export const exportVisitors = async (req, res) => {
       );
 
       await workbook.xlsx.write(res);
+      logger.info(`Visitors exported to Excel by user ${req.user?.id || 'unknown'}`);
       return res.end();
     }
 
@@ -177,6 +190,7 @@ export const exportVisitors = async (req, res) => {
       });
 
       doc.end();
+      logger.info(`Visitors exported to PDF by user ${req.user?.id || 'unknown'}`);
     }
   } catch (err) {
     res.status(500).json({

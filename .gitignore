@@ -4,3 +4,4 @@
 /build 
 /.vscode 
 /src/generated/prisma
+/logs

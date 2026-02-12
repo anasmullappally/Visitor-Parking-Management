@@ -1,17 +1,20 @@
 import app from "./app.js";
 import { PORT } from "./config/env.js";
 import prisma from "./config/prisma.js";
+import logger from "./utils/logger.js";
+import { initCronJobs } from "./jobs/cleanup.js";
 
 const server = app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  logger.info(`Server running on port ${PORT}`);
+  initCronJobs();
 });
 
 async function gracefulShutdown() {
-  console.log("Shutting down gracefully...");
+  logger.info("Shutting down gracefully...");
 
   await prisma.$disconnect();
   server.close(() => {
-    console.log("Server closed");
+    logger.info("Server closed");
     process.exit(0);
   });
 }
