@@ -5,6 +5,6 @@ import { loginRateLimiter } from "../middlewares/rateLimit.middleware.js";
 const router = express.Router();
 
 router.post("/signup", signup);
-router.post("/login", loginRateLimiter,login);
+router.post("/login", loginRateLimiter, login);
 
 export default router;

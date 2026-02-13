@@ -25,4 +25,3 @@ router.put("/:id/cancel", cancelVisitor);
 router.delete("/:id", deleteVisitor);
 
 export default router;
-

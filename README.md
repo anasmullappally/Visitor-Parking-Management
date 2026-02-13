@@ -73,21 +73,31 @@ npm start
 ```
 Access the UI at: `http://localhost:8000` (Default Port)
 
-## API Documentation
+## API Documentation (Swagger)
 
-### Auth Endpoints
+The project includes interactive API documentation powered by Swagger. You can explore and test all endpoints directly from your browser.
+
+- **URL**: `http://localhost:8000/api-docs` (While server is running)
+
+### Key Features of Documentation:
+- **Interactive Testing**: Execute requests directly from the UI.
+- **Security**: Includes JWT Bearer configuration. Click the **Authorize** button and enter your `token` to test protected routes.
+- **Schemas**: Full view of request/response models.
+
+### Endpoints Overview
+#### Auth
 - `POST /api/auth/login` - Authenticate user
 - `POST /api/auth/signup` - Register new user
 
-### Visitor Endpoints
-- `GET /api/visitors` - List visitors (supports filters: `plateNumber`, `visitDate`)
-- `GET /api/visitors/:id` - Get single visitor details
+#### Visitors (Protected)
+- `GET /api/visitors` - List all visitors
 - `POST /api/visitors` - Register new visitor
-- `PUT /api/visitors/:id` - Update visitor details (e.g., changes to plate, name, notes)
-- `PUT /api/visitors/:id/exit` - Record exit (Exit Gate + Time)
-- `PUT /api/visitors/:id/cancel` - Cancel a registration
-- `DELETE /api/visitors/:id` - Soft delete a record
-- `GET /api/visitors/export?format=excel|pdf&token=TOKEN` - Download filtered records
+- `GET /api/visitors/:id` - Get visitor details
+- `PUT /api/visitors/:id` - Update visitor
+- `PUT /api/visitors/:id/exit` - Mark exit
+- `PUT /api/visitors/:id/cancel` - Cancel entry
+- `DELETE /api/visitors/:id` - Soft delete
+- `GET /api/visitors/export` - Export data (Excel/PDF)
 
 ## Security & Performance
 - **Brute Force Protection**: Rate limiting on the login endpoint.

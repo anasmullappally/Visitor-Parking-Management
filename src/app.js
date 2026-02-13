@@ -6,6 +6,9 @@ import logger from "./utils/logger.js";
 import authRoutes from "./routes/auth.routes.js";
 import visitorRoutes from "./routes/visitor.routes.js";
 
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './config/swagger.js';
+
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -32,6 +35,9 @@ app.use((req, res, next) => {
   next();
 });
 
+
+// Swagger Documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/visitors", visitorRoutes);
