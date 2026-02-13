@@ -9,21 +9,39 @@ import {
   getAllVisitorsForExport,
   softDeleteVisitor,
 } from "../repositories/visitor.repository.js";
+import logger from "../utils/logger.js";
+
 
 export const createVisitorUseCase = async (data) => {
   const normalizedPlate = normalizePlateNumber(data.plateNumber);
 
-  const existing = await findActiveVisitor(normalizedPlate, data.visitDate);
+  const vDate = new Date(data.visitDate);
+  const eTime = new Date(data.entryTime);
+
+  if (vDate.toDateString() !== eTime.toDateString()) {
+    throw new Error("Visit date and entry time must be on the same day");
+  }
+
+  // Normalize visitDate to UTC midnight for consistent filtering
+  const vDateStr = vDate.toISOString().split('T')[0];
+  const normalizedVisitDate = new Date(`${vDateStr}T00:00:00.000Z`);
+
+  const existing = await findActiveVisitor(normalizedPlate, normalizedVisitDate);
+
+
 
   if (existing) {
     throw new Error("Vehicle already entered for this date");
   }
 
+
   const visitor = await createVisitor({
     ...data,
     plateNumber: normalizedPlate,
+    visitDate: normalizedVisitDate,
     status: "ENTERED",
   });
+
 
   return visitor;
 };
@@ -41,12 +59,16 @@ export const listVisitorsUseCase = async (query) => {
   }
 
   if (query.visitDate) {
-    filters.visitDate = new Date(query.visitDate);
+    const dStr = new Date(query.visitDate).toISOString().split('T')[0];
+    filters.visitDate = new Date(`${dStr}T00:00:00.000Z`);
   }
+
 
   if (query.status) {
     filters.status = query.status;
   }
+  logger.info("Listing visitors with filters:", filters);
+
 
   const visitors = await listVisitors(filters, page, limit);
   const total = await countVisitors(filters);

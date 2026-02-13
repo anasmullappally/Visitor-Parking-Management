@@ -36,9 +36,10 @@ export const createVisitorSchema = Joi.object({
     "any.required": "Purpose of visit is required",
   }),
 
-  vehicleType: Joi.string().optional(),
-  notes: Joi.string().optional(),
+  vehicleType: Joi.string().allow("", null).optional(),
+  notes: Joi.string().allow("", null).optional(),
 });
+
 
 export const exitVisitorSchema = Joi.object({
   exitTime: Joi.date().required().messages({
@@ -60,9 +61,9 @@ export const updateVisitorSchema = Joi.object({
   visitorName: Joi.string().optional(),
   mobileNumber: Joi.string().optional(),
   purposeOfVisit: Joi.string().optional(),
-  vehicleType: Joi.string().optional(),
+  vehicleType: Joi.string().allow("", null).optional(),
   status: Joi.string().valid("ENTERED", "EXITED", "CANCELLED").optional(),
-  notes: Joi.string().optional(),
+  notes: Joi.string().allow("", null).optional(),
   exitTime: Joi.date().optional(),
   exitGate: Joi.string().optional(),
 });

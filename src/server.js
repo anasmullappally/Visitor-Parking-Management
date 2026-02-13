@@ -1,8 +1,10 @@
+import "./config/env.js";
 import app from "./app.js";
 import { PORT } from "./config/env.js";
 import prisma from "./config/prisma.js";
 import logger from "./utils/logger.js";
 import { initCronJobs } from "./jobs/cleanup.js";
+
 
 const server = app.listen(PORT, () => {
   logger.info(`Server running on port ${PORT}`);
