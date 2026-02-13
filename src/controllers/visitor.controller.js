@@ -1,13 +1,17 @@
 import {
   cancelVisitorUseCase,
   createVisitorUseCase,
+  deleteVisitorUseCase,
   exitVisitorUseCase,
   exportVisitorsExcelUseCase,
+  getVisitorByIdUseCase,
   listVisitorsUseCase,
+  updateVisitorUseCase,
 } from "../usecases/visitor.usecase.js";
 import {
   createVisitorSchema,
   exitVisitorSchema,
+  updateVisitorSchema,
 } from "../validators/visitor.validator.js";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
@@ -214,3 +218,49 @@ export const exportVisitors = async (req, res) => {
     });
   }
 };
+
+export const getVisitorById = async (req, res) => {
+  try {
+    const result = await getVisitorByIdUseCase(req.params.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Visitor fetched successfully",
+      data: result,
+    });
+  } catch (err) {
+    return res.status(404).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+export const updateVisitor = async (req, res) => {
+  try {
+    const { error, value } = updateVisitorSchema.validate(req.body);
+
+    if (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.details[0].message,
+      });
+    }
+
+    const result = await updateVisitorUseCase(req.params.id, value);
+
+    logger.info(`Visitor updated: ${req.params.id}`);
+
+    return res.status(200).json({
+      success: true,
+      message: "Visitor updated successfully",
+      data: result,
+    });
+  } catch (err) {
+    return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+

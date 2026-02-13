@@ -7,6 +7,7 @@ import {
   updateVisitor,
   findVisitorById,
   getAllVisitorsForExport,
+  softDeleteVisitor,
 } from "../repositories/visitor.repository.js";
 
 export const createVisitorUseCase = async (data) => {
@@ -119,3 +120,30 @@ export const deleteVisitorUseCase = async (id) => {
 export const exportVisitorsExcelUseCase = async () => {
   return getAllVisitorsForExport();
 };
+
+export const getVisitorByIdUseCase = async (id) => {
+  const visitor = await findVisitorById(id);
+
+  if (!visitor || visitor.isDeleted) {
+    throw new Error("Visitor not found");
+  }
+
+  return visitor;
+};
+
+export const updateVisitorUseCase = async (id, data) => {
+  const visitor = await findVisitorById(id);
+
+  if (!visitor || visitor.isDeleted) {
+    throw new Error("Visitor not found");
+  }
+
+  if (data.plateNumber) {
+    data.plateNumber = normalizePlateNumber(data.plateNumber);
+  }
+
+  const updatedVisitor = await updateVisitor(id, data);
+
+  return updatedVisitor;
+};
+

@@ -6,11 +6,21 @@ import logger from "./utils/logger.js";
 import authRoutes from "./routes/auth.routes.js";
 import visitorRoutes from "./routes/visitor.routes.js";
 
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const app = express();
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: false, // Disabling CSP for development ease with CDNs
+}));
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "../public")));
+
 
 // Request logger
 app.use((req, res, next) => {

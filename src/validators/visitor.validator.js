@@ -51,3 +51,19 @@ export const exitVisitorSchema = Joi.object({
     "any.required": "Exit gate is required",
   }),
 });
+
+export const updateVisitorSchema = Joi.object({
+  plateNumber: Joi.string().optional(),
+  visitDate: Joi.date().optional(),
+  entryTime: Joi.date().optional(),
+  entryGate: Joi.string().optional(),
+  visitorName: Joi.string().optional(),
+  mobileNumber: Joi.string().optional(),
+  purposeOfVisit: Joi.string().optional(),
+  vehicleType: Joi.string().optional(),
+  status: Joi.string().valid("ENTERED", "EXITED", "CANCELLED").optional(),
+  notes: Joi.string().optional(),
+  exitTime: Joi.date().optional(),
+  exitGate: Joi.string().optional(),
+});
+
