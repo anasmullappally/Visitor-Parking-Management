@@ -75,6 +75,21 @@
  *     tags: [Visitors]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: plateNumber
+ *         schema: { type: string }
+ *         description: Filter by plate number
+ *       - in: query
+ *         name: visitDate
+ *         schema: { type: string, format: date }
+ *         description: Filter by visit date
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [ENTERED, EXITED, CANCELLED]
+ *         description: Filter by status
  *     responses:
  *       200:
  *         description: List of visitors
@@ -101,11 +116,23 @@
  *       - bearerAuth: []
  *     parameters:
  *       - in: query
- *         name: type
+ *         name: format
+ *         required: true
  *         schema:
  *           type: string
  *           enum: [excel, pdf]
  *         description: Export file format
+ *       - in: query
+ *         name: plateNumber
+ *         schema: { type: string }
+ *       - in: query
+ *         name: visitDate
+ *         schema: { type: string, format: date }
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [ENTERED, EXITED, CANCELLED]
  *     responses:
  *       200:
  *         description: File exported successfully

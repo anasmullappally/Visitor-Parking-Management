@@ -101,7 +101,7 @@
                         <i data-lucide="users"></i>
                     </div>
                     <div>
-                        <p style="font-size: 0.875rem; color: var(--text-muted);">Entries</p>
+                        <p style="font-size: 0.875rem; color: var(--text-muted);">Total Entries</p>
                         <h3 id="statTotal">--</h3>
                     </div>
                 </div>
@@ -125,6 +125,13 @@
                     <input type="text" id="searchInput" placeholder="Search plate number..."
                         style="padding-left: 3rem; border: 1px solid #e2e8f0; width: 100%; border-radius: 0.75rem; height: 3rem;">
                 </div>
+                <select id="statusFilter"
+                    style="width: 150px; border: 1px solid #e2e8f0; border-radius: 0.75rem; height: 3rem; padding: 0 1rem; background: white;">
+                    <option value="">All Status</option>
+                    <option value="ENTERED">Entered</option>
+                    <option value="EXITED">Exited</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
                 <input type="date" id="dateFilter"
                     style="width: 200px; border: 1px solid #e2e8f0; border-radius: 0.75rem; height: 3rem; padding: 0 1rem;">
             </div>

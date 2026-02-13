@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('searchInput');
 
     const dateFilter = document.getElementById('dateFilter');
+    const statusFilter = document.getElementById('statusFilter');
 
     // Initial Load
     fetchVisitors();
@@ -125,14 +126,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     searchInput.addEventListener('input', debounce(() => fetchVisitors(true), 500));
     dateFilter.addEventListener('change', () => fetchVisitors(true));
+    statusFilter.addEventListener('change', () => fetchVisitors(true));
 
     const handleExport = (format) => {
         const token = localStorage.getItem('token');
         const plate = searchInput.value;
         const date = dateFilter.value;
+        const status = statusFilter.value;
         let url = `/api/visitors/export?format=${format}&token=${token}`;
         if (plate) url += `&plateNumber=${plate}`;
         if (date) url += `&visitDate=${date}`;
+        if (status) url += `&status=${status}`;
         window.open(url, '_blank');
     };
 
@@ -161,9 +165,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const plate = searchInput.value;
         const date = dateFilter.value;
+        const status = statusFilter.value;
         let url = `/visitors?page=${currentPage}&limit=${limit}&`;
         if (plate) url += `plateNumber=${plate}&`;
         if (date) url += `visitDate=${date}&`;
+        if (status) url += `status=${status}&`;
 
         try {
             const response = await api.get(url);

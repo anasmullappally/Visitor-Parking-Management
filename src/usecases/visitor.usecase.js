@@ -158,6 +158,10 @@ export const exportVisitorsExcelUseCase = async (query = {}) => {
     filters.visitDate = new Date(`${dStr}T00:00:00.000Z`);
   }
 
+  if (query.status) {
+    filters.status = query.status;
+  }
+
   return getAllVisitorsForExport(filters);
 };
 
