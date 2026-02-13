@@ -149,6 +149,25 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Pagination -->
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-bottom: 2rem;">
+                <div style="font-size: 0.875rem; color: var(--text-muted);" id="paginationInfo">
+                    Showing 0 to 0 of 0 entries
+                </div>
+                <div style="display: flex; gap: 0.5rem;" id="paginationBtns">
+                    <button class="btn btn-secondary" id="prevPage" style="width: auto; padding: 0.5rem 1rem;">
+                        <i data-lucide="chevron-left" style="width: 16px;"></i>
+                        <span>Previous</span>
+                    </button>
+                    <button class="btn btn-secondary" id="nextPage" style="width: auto; padding: 0.5rem 1rem;">
+                        <span>Next</span>
+                        <i data-lucide="chevron-right" style="width: 16px;"></i>
+                    </button>
+                </div>
+            </div>
+
         </main>
     </div>
 
@@ -234,7 +253,25 @@
         </div>
     </div>
 
+    <!-- View Modal -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal glass">
+            <div class="modal-header">
+                <h2>Visitor Details</h2>
+                <span class="close-btn" id="closeViewModal">&times;</span>
+            </div>
+            <div id="viewDetailsContent"
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+                <!-- Content injected via JS -->
+            </div>
+            <div style="margin-top: 2rem; border-top: 1px solid #e2e8f0; padding-top: 1.5rem;">
+                <button class="btn btn-secondary" id="closeViewBtn" style="width: 100%;">Close</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/api.js"></script>
+
     <script src="js/dashboard.js"></script>
     <script>
         lucide.createIcons();

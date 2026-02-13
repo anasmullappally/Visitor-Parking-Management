@@ -153,7 +153,8 @@ export const exportVisitors = async (req, res) => {
       });
     }
 
-    const visitors = await exportVisitorsExcelUseCase();
+    const visitors = await exportVisitorsExcelUseCase(req.query);
+
 
     if (format === "excel") {
       const workbook = new ExcelJS.Workbook();

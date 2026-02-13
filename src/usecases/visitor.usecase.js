@@ -55,8 +55,12 @@ export const listVisitorsUseCase = async (query) => {
   };
 
   if (query.plateNumber) {
-    filters.plateNumber = normalizePlateNumber(query.plateNumber);
+    filters.plateNumber = {
+      contains: normalizePlateNumber(query.plateNumber),
+      mode: 'insensitive'
+    };
   }
+
 
   if (query.visitDate) {
     const dStr = new Date(query.visitDate).toISOString().split('T')[0];
@@ -139,9 +143,24 @@ export const deleteVisitorUseCase = async (id) => {
   return deletedVisitor;
 };
 
-export const exportVisitorsExcelUseCase = async () => {
-  return getAllVisitorsForExport();
+export const exportVisitorsExcelUseCase = async (query = {}) => {
+  const filters = {};
+
+  if (query.plateNumber) {
+    filters.plateNumber = {
+      contains: normalizePlateNumber(query.plateNumber),
+      mode: 'insensitive'
+    };
+  }
+
+  if (query.visitDate) {
+    const dStr = new Date(query.visitDate).toISOString().split('T')[0];
+    filters.visitDate = new Date(`${dStr}T00:00:00.000Z`);
+  }
+
+  return getAllVisitorsForExport(filters);
 };
+
 
 export const getVisitorByIdUseCase = async (id) => {
   const visitor = await findVisitorById(id);

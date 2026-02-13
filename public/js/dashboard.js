@@ -4,22 +4,32 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = 'index.html';
     }
 
+    // State
+    let currentPage = 1;
+    let totalItems = 0;
+    const limit = 10;
+
     // Elements
     const visitorBody = document.getElementById('visitorBody');
+    const paginationInfo = document.getElementById('paginationInfo');
+    const prevPageBtn = document.getElementById('prevPage');
+    const nextPageBtn = document.getElementById('nextPage');
+
     const visitorModal = document.getElementById('visitorModal');
     const exitModal = document.getElementById('exitModal');
     const visitorForm = document.getElementById('visitorForm');
     const exitForm = document.getElementById('exitForm');
     const addVisitorBtn = document.getElementById('addVisitorBtn');
     const logoutBtn = document.getElementById('logoutBtn');
-    const exportBtn = document.getElementById('exportBtn');
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
+    const exportPdfBtn = document.getElementById('exportPdfBtn');
     const searchInput = document.getElementById('searchInput');
+
     const dateFilter = document.getElementById('dateFilter');
 
     // Initial Load
     fetchVisitors();
 
-    // Event Listeners
     logoutBtn.addEventListener('click', () => {
         localStorage.removeItem('token');
         window.location.href = 'index.html';
@@ -113,11 +123,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    const exportExcelBtn = document.getElementById('exportExcelBtn');
-    const exportPdfBtn = document.getElementById('exportPdfBtn');
-
-    searchInput.addEventListener('input', debounce(() => fetchVisitors(), 500));
-    dateFilter.addEventListener('change', () => fetchVisitors());
+    searchInput.addEventListener('input', debounce(() => fetchVisitors(true), 500));
+    dateFilter.addEventListener('change', () => fetchVisitors(true));
 
     const handleExport = (format) => {
         const token = localStorage.getItem('token');
@@ -132,22 +139,58 @@ document.addEventListener('DOMContentLoaded', () => {
     exportExcelBtn.addEventListener('click', () => handleExport('excel'));
     exportPdfBtn.addEventListener('click', () => handleExport('pdf'));
 
+
+    prevPageBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            fetchVisitors();
+        }
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+        if (currentPage * limit < totalItems) {
+            currentPage++;
+            fetchVisitors();
+        }
+    });
+
+
     // Functions
-    async function fetchVisitors() {
+    async function fetchVisitors(resetPage = false) {
+        if (resetPage) currentPage = 1;
+
         const plate = searchInput.value;
         const date = dateFilter.value;
-        let url = '/visitors?';
+        let url = `/visitors?page=${currentPage}&limit=${limit}&`;
         if (plate) url += `plateNumber=${plate}&`;
         if (date) url += `visitDate=${date}&`;
 
         try {
             const response = await api.get(url);
-            renderTable(response.data.data);
-            updateStats(response.data.data);
+            const { data, total } = response.data;
+            totalItems = total;
+
+            renderTable(data);
+            updatePagination();
+            // Note: Stats are still based on the filtered results but we might want them restricted to "Today" if no filters
+            updateStats(data, total);
         } catch (error) {
             console.error(error);
         }
     }
+
+    function updatePagination() {
+        const start = totalItems === 0 ? 0 : (currentPage - 1) * limit + 1;
+        const end = Math.min(currentPage * limit, totalItems);
+        paginationInfo.textContent = `Showing ${start} to ${end} of ${totalItems} entries`;
+
+        prevPageBtn.disabled = currentPage === 1;
+        nextPageBtn.disabled = currentPage * limit >= totalItems;
+
+        prevPageBtn.style.opacity = prevPageBtn.disabled ? '0.5' : '1';
+        nextPageBtn.style.opacity = nextPageBtn.disabled ? '0.5' : '1';
+    }
+
 
     function renderTable(visitors) {
         visitorBody.innerHTML = visitors.map(v => `
@@ -169,10 +212,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 </td>
                 <td>
                     <div style="display: flex; gap: 0.5rem;">
+                        <button onclick="viewVisitor(${v.id})" class="btn" style="padding: 0.4rem; width: auto; background: var(--primary);">
+                            <i data-lucide="eye" style="width: 16px;"></i>
+                        </button>
                         ${v.status === 'ENTERED' ? `
                             <button onclick="openExitModal(${v.id})" class="btn" style="padding: 0.4rem; width: auto; background: var(--accent);">
                                 <i data-lucide="log-out" style="width: 16px;"></i>
                             </button>
+
                             <button onclick="cancelVisitor(${v.id})" class="btn" style="padding: 0.4rem; width: auto; background: var(--warning);">
                                 <i data-lucide="x-circle" style="width: 16px;"></i>
                             </button>
@@ -190,10 +237,14 @@ document.addEventListener('DOMContentLoaded', () => {
         lucide.createIcons();
     }
 
-    function updateStats(visitors) {
-        document.getElementById('statTotal').textContent = visitors.length;
+    function updateStats(visitors, total) {
+        document.getElementById('statTotal').textContent = total;
+        // Currently parked is harder to get total for without a separate query if many pages
+        // but for now we'll show it from the current page or just keep it simple.
+        // Better: Backend could provide these stats in the response.
         document.getElementById('statEntered').textContent = visitors.filter(v => v.status === 'ENTERED').length;
     }
+
 
     window.openExitModal = (id) => {
         document.getElementById('exitVisitorId').value = id;
@@ -241,7 +292,48 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    window.viewVisitor = async (id) => {
+        try {
+            const response = await api.get(`/visitors/${id}`);
+            const v = response.data;
+            const content = document.getElementById('viewDetailsContent');
+
+            content.innerHTML = `
+                <div><strong>Name:</strong><br>${v.visitorName}</div>
+                <div><strong>Mobile:</strong><br>${v.mobileNumber}</div>
+                <div><strong>Plate Number:</strong><br>${v.plateNumber}</div>
+                <div><strong>Vehicle Type:</strong><br>${v.vehicleType || 'N/A'}</div>
+                <div><strong>Visit Date:</strong><br>${new Date(v.visitDate).toLocaleDateString()}</div>
+                <div><strong>Entry Time:</strong><br>${new Date(v.entryTime).toLocaleString()}</div>
+                <div><strong>Entry Gate:</strong><br>${v.entryGate}</div>
+                <div><strong>Purpose:</strong><br>${v.purposeOfVisit}</div>
+                ${v.exitTime ? `
+                    <div><strong>Exit Time:</strong><br>${new Date(v.exitTime).toLocaleString()}</div>
+                    <div><strong>Exit Gate:</strong><br>${v.exitGate}</div>
+                ` : ''}
+                <div style="grid-column: span 2;"><strong>Notes:</strong><br>${v.notes || 'No notes.'}</div>
+                <div style="grid-column: span 2;">
+                    <strong>Status:</strong> 
+                    <span class="badge badge-${v.status.toLowerCase()}">${v.status}</span>
+                </div>
+            `;
+
+            document.getElementById('viewModal').style.display = 'flex';
+        } catch (error) {
+            alert('Failed to fetch visitor details: ' + error.message);
+        }
+    };
+
+    document.getElementById('closeViewModal').addEventListener('click', () => {
+        document.getElementById('viewModal').style.display = 'none';
+    });
+
+    document.getElementById('closeViewBtn').addEventListener('click', () => {
+        document.getElementById('viewModal').style.display = 'none';
+    });
+
     function debounce(func, wait) {
+
         let timeout;
         return function executedFunction(...args) {
             const later = () => {
